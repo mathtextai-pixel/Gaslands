@@ -1,0 +1,97 @@
+/* TV play surface. --mm is CSS pixels per real millimetre, set from the TV size,
+   so the strips and their text come out the same physical size on any screen. */
+:root { --mm: 2.17px; --ink: #f4ecd8; --dim: #a8997f; --amber: #f2b134; --rust: #e4572e; --panel: #17130f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body {
+  display: flex; flex-direction: column; color: var(--ink);
+  font-family: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+  cursor: none; user-select: none;
+}
+body.setup { cursor: default; }
+
+.field { position: relative; flex: 1; min-height: 0; }
+#track { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+
+/* --- Status strips: one facing each long side of the table --- */
+.hud {
+  height: calc(var(--mm) * 36); flex: none; background: var(--panel);
+  display: flex; align-items: stretch; gap: calc(var(--mm) * 4);
+  padding: calc(var(--mm) * 2.5) calc(var(--mm) * 4);
+  font-size: calc(var(--mm) * 5.4); line-height: 1.15;
+  border-top: calc(var(--mm) * 0.8) solid var(--actor, #3a3128);
+}
+.hud-far { transform: rotate(180deg); }
+.hud:empty { display: none; }
+
+.clock { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--mm) * 1.5); flex: none; }
+.clock small { color: var(--dim); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.8em; }
+.pips { display: flex; gap: calc(var(--mm) * 1.2); }
+.pip {
+  width: calc(var(--mm) * 8); height: calc(var(--mm) * 8); border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: 1.05em;
+  background: #2a231b; color: #6d6252;
+}
+.pip.done { color: #4a4034; }
+.pip.now { background: var(--amber); color: #17130f; box-shadow: 0 0 calc(var(--mm) * 3) rgba(242, 177, 52, 0.7); }
+
+.prompt { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--mm) * 1); }
+.prompt .who { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em; color: var(--actor, var(--amber)); }
+.prompt .what { font-size: 1.55em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prompt .roll { display: flex; align-items: center; gap: calc(var(--mm) * 1.2); color: var(--dim); white-space: nowrap; overflow: hidden; }
+.prompt .roll .die { font-size: calc(var(--mm) * 3.2); }
+.prompt .roll b { color: var(--ink); margin-left: calc(var(--mm) * 1.5); }
+
+.cars { display: flex; gap: calc(var(--mm) * 2); flex: none; max-width: 62%; }
+.chip {
+  min-width: calc(var(--mm) * 34); padding: calc(var(--mm) * 1.2) calc(var(--mm) * 2.2);
+  background: #221c15; border-left: calc(var(--mm) * 1.6) solid var(--c);
+  border-radius: calc(var(--mm) * 1.2); display: flex; flex-direction: column; justify-content: space-between;
+  font-size: 0.86em;
+}
+.chip.active { background: #3a2f22; box-shadow: 0 0 0 calc(var(--mm) * 0.6) var(--c); }
+.chip.wrecked { opacity: 0.35; }
+.chip.wrecked .name { text-decoration: line-through; }
+.chip .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(var(--mm) * 40); }
+.chip .row { display: flex; align-items: center; gap: calc(var(--mm) * 1.6); white-space: nowrap; }
+.chip .gear { background: var(--ink); color: #17130f; font-weight: 700; padding: 0 0.4em; border-radius: 0.3em; }
+.chip .hz { display: flex; gap: calc(var(--mm) * 0.5); }
+.chip .hz i { width: calc(var(--mm) * 2); height: calc(var(--mm) * 2); border-radius: 50%; background: #3a3128; }
+.chip .hz i.on { background: var(--amber); }
+.chip .hz.danger i.on { background: var(--rust); }
+.chip .hull { color: var(--dim); }
+.chip .hull b { color: var(--ink); }
+.chip .tag { color: var(--amber); font-weight: 700; }
+
+/* --- Lobby and game over --- */
+.card {
+  pointer-events: auto; background: rgba(23, 19, 15, 0.93); border: 1px solid #4a3f31;
+  border-radius: calc(var(--mm) * 4); padding: calc(var(--mm) * 8) calc(var(--mm) * 10);
+  font-size: calc(var(--mm) * 7.5); max-width: 92%;
+  box-shadow: 0 calc(var(--mm) * 2) calc(var(--mm) * 12) rgba(0, 0, 0, 0.6);
+}
+.card h1 { margin: 0 0 0.1em; font-size: 2.6em; letter-spacing: 0.04em; text-transform: uppercase; color: var(--amber); }
+.card h1 span { color: var(--ink); }
+.card p { margin: 0.4em 0; color: var(--dim); }
+.lobby { display: flex; gap: calc(var(--mm) * 10); align-items: center; }
+.lobby .qr { width: calc(var(--mm) * 62); flex: none; background: #fff; padding: calc(var(--mm) * 2); border-radius: calc(var(--mm) * 2); }
+.lobby .qr svg { display: block; width: 100%; height: auto; }
+.lobby .url { color: var(--ink); font-weight: 700; font-size: 1.15em; }
+.lobby ul { list-style: none; margin: 0.6em 0; padding: 0; color: var(--ink); }
+.lobby li { border-left: calc(var(--mm) * 1.4) solid var(--c); padding-left: 0.5em; margin: 0.3em 0; }
+.lobby li small { color: var(--dim); }
+.ruler { margin-top: 1em; }
+.ruler .bar {
+  width: calc(var(--mm) * 100); height: calc(var(--mm) * 4);
+  background: repeating-linear-gradient(90deg, var(--ink) 0 calc(var(--mm) * 10), var(--rust) 0 calc(var(--mm) * 20));
+}
+.ruler small { color: var(--dim); font-size: 0.75em; }
+.winner { text-align: center; }
+.winner h1 { color: var(--c, var(--amber)); }
+.hint { position: absolute; bottom: calc(var(--mm) * 4); width: 100%; text-align: center; color: rgba(244, 236, 216, 0.7); font-size: calc(var(--mm) * 4); }
+
+.offline {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: var(--rust); color: #fff; padding: 0.5em 1.2em; border-radius: 2em; font: 700 calc(var(--mm) * 6) sans-serif;
+}

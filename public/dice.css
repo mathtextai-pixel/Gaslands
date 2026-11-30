@@ -1,0 +1,29 @@
+/* Dice, shared by the TV and the phones. Size follows font-size. */
+.die {
+  display: inline-grid; place-items: center;
+  width: 2.2em; height: 2.2em; border-radius: 0.42em;
+  background: #f4ecd8; color: #2a2118;
+  box-shadow: inset 0 -0.14em 0 rgba(0, 0, 0, 0.22), 0 0.08em 0.2em rgba(0, 0, 0, 0.5);
+  vertical-align: middle; position: relative; flex: none;
+}
+.die svg { width: 72%; height: 72%; fill: currentColor; }
+.die-shift { background: #3fa34d; color: #fff; }
+.die-hazard { background: #f2b134; color: #2a2118; }
+.die-spin { background: #9b5de5; color: #fff; }
+.die-slide { background: #2e86de; color: #fff; }
+.die.hit { background: #f2b134; }
+.die.crit { background: #e4572e; color: #fff; }
+.die.save { background: #3fa34d; color: #fff; }
+.die.miss { opacity: 0.45; }
+.die.spent, .die.cancelled { opacity: 0.35; }
+.die.cancelled::after {
+  content: ""; position: absolute; left: -8%; right: -8%; top: 50%;
+  height: 0.16em; background: #e4572e; transform: rotate(-35deg); border-radius: 1em;
+}
+.die.free { outline: 0.12em dashed #fff; outline-offset: -0.28em; }
+.die.pop { animation: die-pop 0.35s ease-out; }
+@keyframes die-pop {
+  from { transform: scale(0.4) rotate(-90deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .die.pop { animation: none; } }
