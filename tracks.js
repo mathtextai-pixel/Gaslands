@@ -7,6 +7,26 @@
 // angle = direction of travel through a gate, in degrees (0 = right, 90 = down).
 
 const tracks = {
+  // Tabletop scenarios: you build the course on a real table; nothing is drawn.
+  table: {
+    name: 'Tabletop race',
+    scenario: 'race',
+    tabletop: true,
+    blurb: 'A Death Race on your own table. Set out numbered gates; first car through the last gate wins.',
+    lane: null,
+    gates: [],
+    obstacles: [],
+  },
+  tableArena: {
+    name: 'Tabletop arena',
+    scenario: 'arena',
+    tabletop: true,
+    blurb: 'An open battle on your own table with whatever terrain you have. Last team with a vehicle running wins.',
+    lane: null,
+    gates: [],
+    obstacles: [],
+  },
+
   oval: {
     name: 'Dust Bowl',
     scenario: 'race',

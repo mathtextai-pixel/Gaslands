@@ -92,6 +92,7 @@ const PAGES = {
   '/': '/index.html',
   '/tv': '/tv.html',
   '/games': '/games.html',
+  '/laptop': '/laptop.html',
   '/dustrun': '/dustrun.html',
   '/dustrun/tv': '/dustrun-tv.html',
 };
@@ -196,6 +197,7 @@ setInterval(() => {
 server.listen(PORT, () => {
   const ips = lanAddresses();
   console.log('\n  Game Table is running.\n');
+  console.log(`  Laptop companion:           http://localhost:${PORT}/laptop`);
   console.log(`  On the TV (this computer):  http://localhost:${PORT}/games`);
   for (const ip of ips) console.log(`  On phones / tablets:        http://${ip}:${PORT}/games`);
   if (!ips.length) console.log('  (No Wi-Fi address found — connect to your network so phones can join.)');

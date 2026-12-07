@@ -10,6 +10,9 @@
   const STEPS = [['maneuver', 'Template'], ['skid', 'Dice'], ['shift', 'Shifts'], ['move', 'Move'], ['attack', 'Attack']];
 
   let data = null;
+  // The laptop page (/laptop) sets <body class="desk">: wide two-column layout, tabletop scenarios, keyboard shortcuts.
+  const DESK = document.body.classList.contains('desk');
+  let deskTrackSet = false;
   let online = false;
   // Choices in progress on this device that the server does not know about yet.
   const ui = { device: localStorage.getItem('gl_device') || 'shared', key: '', sheet: null };
@@ -76,7 +79,14 @@
     if (ui.device !== 'shared' && s && !playerById(ui.device)) ui.device = 'shared';
     const opts = [`<option value="shared" ${ui.device === 'shared' ? 'selected' : ''}>Shared device — pass it around</option>`]
       .concat(players.map((p) => `<option value="${p.id}" ${ui.device === p.id ? 'selected' : ''}>${esc(p.name)}'s device</option>`));
+    let tracker = '';
+    if (DESK && s && s.phase === 'play') {
+      const pips = [1, 2, 3, 4, 5, 6].map((g) => `<span class="${g === s.gearPhase ? 'now' : g < s.gearPhase ? 'done' : ''}">${g}</span>`).join('');
+      tracker = `<div class="gp"><small>Round ${s.round} · gear phase</small><div class="pips">${pips}</div>
+        <small>Pole: <b>${esc(s.players[s.pole].name)}</b></small></div>`;
+    }
     $('top').innerHTML = `<span class="dot ${online ? '' : 'off'}" title="${online ? 'Connected' : 'Reconnecting'}"></span>
+      ${DESK ? '<b class="brand">Gaslands Companion</b>' : ''}${tracker}
       <select id="device" aria-label="Who is using this device">${opts.join('')}</select>
       <button class="btn slim ghost" data-do="undo" ${data && data.canUndo ? '' : 'disabled'}>Undo</button>`;
   }
@@ -115,29 +125,51 @@
     }).join('');
 
     const t = rules.tracks[s.settings.track];
-    const trackBtns = Object.entries(rules.tracks).map(([key, tr]) => (
+    const gates = s.settings.gates || 4;
+    const trackBtns = Object.entries(rules.tracks).filter(([, tr]) => !DESK || tr.tabletop).map(([key, tr]) => (
       `<button class="btn stack ${key === s.settings.track ? 'on' : ''}" data-do="track" data-track="${key}">
-        ${esc(tr.name)}<small>${tr.scenario === 'race' ? `Race · ${tr.gates.length} gates` : 'Arena battle'}</small></button>`
+        ${esc(tr.name)}<small>${tr.scenario === 'race' ? `Race · ${tr.tabletop ? gates : tr.gates.length} gates` : 'Arena battle'}</small></button>`
     )).join('');
+    const gateBtns = t.tabletop && t.scenario === 'race' ? `<div class="field"><label>Number of gates (the last one is the finish line)</label>
+      <div class="row">${[3, 4, 5, 6].map((n) => `<button class="btn slim ${n === gates ? 'on' : ''}" data-do="gates" data-n="${n}">${n}</button>`).join('')}</div></div>` : '';
+    const layout = !t.tabletop ? '' : t.scenario === 'race'
+      ? `<section class="panel"><h2>Lay out the table</h2><ol class="small" style="margin:0;padding-left:1.3em;display:grid;gap:6px">
+          <li>Make <b>${gates} gates</b> and number them 1 to ${gates}. Each gate is two markers exactly one Long Straight template apart. Gate ${gates} is the finish.</li>
+          <li>Space the gates at least one Long Straight apart, ideally no more than three. Mark which way each one is driven through.</li>
+          <li>Mark a start line, then add terrain and obstacles around the course.</li>
+          <li>A car passes a gate when any part of it touches the gate line, going the right way, in order.</li>
+          <li>Weapons stay locked for each car until it has passed gate 1.</li>
+        </ol><p class="muted small">A 3 × 3 ft play area is common, but the rules don't set a size.</p></section>`
+      : `<section class="panel"><h2>Lay out the table</h2><ol class="small" style="margin:0;padding-left:1.3em;display:grid;gap:6px">
+          <li>Scatter terrain and obstacles across the table, leaving room to drive.</li>
+          <li>Each player takes a table edge. When you start, the app tells you who places first.</li>
+          <li>The last team with a vehicle still running wins.</li>
+        </ol><p class="muted small">This setup is a simple suggestion, not a scenario from the book.</p></section>`;
 
-    return `<section class="panel">
+    const welcome = DESK
+      ? 'Add each player and build their cars, choose a scenario, lay out your table, then start. This screen walks you through every turn: whose go it is, which templates you may use, dice, collisions, shooting and wrecks.'
+      : 'Add everyone who is playing, give each a team, pick a track, then start. The TV shows the track; this screen walks you through every step.';
+    return `<div class="col-main"><section class="panel">
         <h2>Welcome</h2>
-        <p class="muted">Add everyone who is playing, give each a team, pick a track, then start. The TV shows the track; this screen walks you through every step.</p>
+        <p class="muted">${welcome}</p>
       </section>
       ${teams}
-      <button class="btn" data-do="newPlayer">+ Add player</button>
+      <button class="btn" data-do="newPlayer">+ Add player</button></div>
+      <div class="col-side">
       <section class="panel">
-        <h2>Track</h2>
+        <h2>${DESK ? 'Scenario' : 'Track'}</h2>
         <div class="grid2">${trackBtns}</div>
         <p class="muted small">${esc(t.blurb)}</p>
+        ${gateBtns}
         ${t.scatter ? '<button class="btn slim" data-do="shuffle">Shuffle the obstacles</button>' : ''}
       </section>
+      ${layout}
       <section class="panel">
-        <h2>Table</h2>
-        <div class="field"><label for="inches">TV size (diagonal, inches) — check the 10 cm bar on the TV</label>
+        <h2>${DESK ? 'Options' : 'Table'}</h2>
+        ${t.tabletop ? '' : `<div class="field"><label for="inches">TV size (diagonal, inches) — check the 10 cm bar on the TV</label>
           <input id="inches" type="number" inputmode="decimal" min="10" max="120" step="0.5" value="${s.settings.tvInches}"></div>
         <div class="field"><label for="gateMm">Gate width (mm) — measure your Long Straight template and enter its length</label>
-          <input id="gateMm" type="number" inputmode="numeric" min="80" max="300" step="1" value="${s.settings.gateMm || 170}"></div>
+          <input id="gateMm" type="number" inputmode="numeric" min="80" max="300" step="1" value="${s.settings.gateMm || 170}"></div>`}
         <div class="field"><label>Dice</label>
           <div class="row">
             <button class="btn slim ${realDice() ? '' : 'on'}" data-do="dice" data-mode="app">App rolls</button>
@@ -147,7 +179,7 @@
           <span>Free respawns <span class="muted small">— if all your vehicles are wrecked, one comes back on half hull at the end of the Gear Phase. (House rule: the book charges 3 Audience Votes.)</span></span></label>` : ''}
       </section>
       <button class="btn go" data-do="start">Start the game</button>
-      ${s.players.length || s.cars.length ? '<button class="btn danger slim" data-do="wipe">Clear everything</button>' : ''}`;
+      ${s.players.length || s.cars.length ? '<button class="btn danger slim" data-do="wipe">Clear everything</button>' : ''}</div>`;
   }
 
   function carSheet() {
@@ -420,7 +452,7 @@
     const order = ui.device === 'shared' ? s.players : s.players.slice().sort((a, b) => (b.id === ui.device) - (a.id === ui.device));
     const cards = order.map((p) => s.cars.filter((c) => c.playerId === p.id).map(carCard).join('')).join('');
 
-    return `<div style="--c:${color};display:grid;gap:12px">
+    return `<div class="col-main" style="--c:${color}">
       <div class="turn">
         <div><span class="small">${ui.device === 'shared' && actor ? 'Pass to' : actor ? 'Up now' : ''}</span>
           <b>${actor ? esc(actor.name) : 'Everyone'}</b>
@@ -429,21 +461,23 @@
       </div>
       ${stepIdx >= 0 ? `<div class="steps">${STEPS.map(([, label], i) => `<span class="${i === stepIdx ? 'now' : i < stepIdx ? 'done' : ''}">${label}</span>`).join('')}</div>` : ''}
       ${prompt}
+      ${DESK ? '<button class="btn danger slim" data-do="endGame">End game and go back to the garage</button>' : ''}
     </div>
+    <div class="col-side">
     <div class="list">${cards}</div>
     <section class="panel"><h2>What happened</h2>
       <div class="log">${s.log.slice().reverse().map((l) => `<div>${esc(l)}</div>`).join('')}</div></section>
-    <button class="btn danger slim" data-do="endGame">End game and go back to the garage</button>`;
+    ${DESK ? '' : '<button class="btn danger slim" data-do="endGame">End game and go back to the garage</button>'}</div>`;
   }
 
   function renderOver() {
     const s = S();
     const p = s.winner && playerById(s.winner.playerId);
-    return `<section class="panel prompt" style="--c:${p ? p.color : 'var(--amber)'};text-align:center">
+    return `<div class="col-main"><section class="panel prompt" style="--c:${p ? p.color : 'var(--amber)'};text-align:center">
         <h3>${p ? `${esc(p.name)} wins!` : 'Game over'}</h3><p>${esc(s.winner ? s.winner.text : '')}</p>
-        <button class="btn primary" data-do="endGame">Back to the garage</button></section>
-      <section class="panel"><h2>What happened</h2>
-        <div class="log">${s.log.slice().reverse().map((l) => `<div>${esc(l)}</div>`).join('')}</div></section>`;
+        <button class="btn primary" data-do="endGame">Back to the garage</button></section></div>
+      <div class="col-side"><section class="panel"><h2>What happened</h2>
+        <div class="log">${s.log.slice().reverse().map((l) => `<div>${esc(l)}</div>`).join('')}</div></section></div>`;
   }
 
   // --- Render --------------------------------------------------------------
@@ -464,6 +498,10 @@
       ui.key = key;
       Object.assign(ui, fresh());
       if (ui.sheet && ui.sheet.kind === 'collision') ui.sheet = null;
+    }
+    if (DESK && s.phase === 'setup' && !rules.tracks[s.settings.track].tabletop && !deskTrackSet) {
+      deskTrackSet = true;
+      act({ type: 'settings', patch: { track: 'table' } });
     }
     renderTop();
     const main = $('main');
@@ -508,6 +546,7 @@
     removeCar: (d) => act({ type: 'removeCar', carId: d.car }),
     intro: (d) => act({ type: 'introTeam', playerId: d.player }),
     track: (d) => act({ type: 'settings', patch: { track: d.track } }),
+    gates: (d) => act({ type: 'settings', patch: { gates: Number(d.n) } }),
     shuffle: () => act({ type: 'settings', patch: { seed: 1 + Math.floor(Math.random() * 99999) } }),
     dice: (d) => act({ type: 'settings', patch: { dice: d.mode } }),
     start: () => act({ type: 'start' }),
@@ -618,7 +657,24 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.id === 'playerName') handlers.savePlayer();
+    if (e.key === 'Enter' && e.target.id === 'playerName') { handlers.savePlayer(); return; }
+    if (!DESK || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    if (e.key === 'Escape' && ui.sheet) { handlers.closeSheet(); return; }
+    const scope = ui.sheet ? $('sheet') : $('main');
+    // Number keys pick the numbered choices in the current prompt (or open sheet).
+    if (/^[1-9]$/.test(e.key)) {
+      const choices = [...scope.querySelectorAll(ui.sheet ? '.btn.opt' : '.prompt .tpl .btn, .prompt .btn.opt')];
+      const el = choices[Number(e.key) - 1];
+      if (el && !el.disabled) { e.preventDefault(); el.click(); }
+      return;
+    }
+    // Enter or Space presses the main button, unless a button already has focus.
+    if ((e.key === 'Enter' || e.key === ' ') && tag !== 'button' && tag !== 'a') {
+      const el = scope.querySelector(ui.sheet ? '.btn.go' : '.prompt .btn.primary:not([disabled])');
+      if (el) { e.preventDefault(); el.click(); }
+    }
   });
 
   GL.connect((d) => { data = d; render(); }, (ok) => { if (ok !== online) { online = ok; if (data) renderTop(); } });

@@ -145,3 +145,49 @@ main { max-width: 620px; margin: 0 auto; padding: 12px; display: grid; gap: 12px
   background: var(--rust); color: #fff; padding: 10px 16px; border-radius: 12px; max-width: 90%; text-align: center;
 }
 .toast[hidden] { display: none; }
+
+/* --- Columns: stacked on phones, side by side on the laptop page --- */
+.col-main, .col-side { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.gp, .brand, .keys { display: none; }
+
+/* --- Laptop page (/laptop) --- */
+body.desk { font-size: 17px; }
+body.desk main {
+  max-width: 1440px; padding: 18px 22px; gap: 20px;
+  grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr); align-items: start;
+}
+body.desk .col-side { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; padding-right: 4px; }
+body.desk header { padding: 10px 22px; gap: 16px; }
+body.desk header select { flex: 0 1 260px; }
+body.desk .brand { display: block; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); white-space: nowrap; }
+body.desk .gp { display: flex; align-items: center; gap: 12px; flex: 1; justify-content: center; }
+body.desk .gp small { color: var(--dim); white-space: nowrap; }
+body.desk .gp small b { color: var(--ink); }
+body.desk .gp .pips { display: flex; gap: 6px; }
+body.desk .gp .pips span {
+  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--panel2); color: var(--dim); font-weight: 800;
+}
+body.desk .gp .pips span.done { color: #5a4e3f; }
+body.desk .gp .pips span.now { background: var(--amber); color: #17130f; box-shadow: 0 0 12px rgba(242, 177, 52, .6); }
+body.desk .tpl { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+body.desk .dice.big { font-size: 2rem; }
+body.desk .prompt h3 { font-size: 1.6rem; }
+body.desk .sheet { align-items: center; }
+body.desk .sheet > div { max-width: 760px; border-radius: 20px; }
+body.desk .keys { display: block; text-align: center; margin: 0 0 18px; }
+/* Number badges that match the 1–9 keys */
+body.desk .prompt { counter-reset: choice; }
+body.desk .prompt .tpl .btn, body.desk .prompt .btn.opt { counter-increment: choice; position: relative; }
+body.desk .prompt .tpl .btn::before, body.desk .prompt .btn.opt::before {
+  content: counter(choice); position: absolute; top: 5px; left: 7px;
+  font-size: .7rem; font-weight: 800; color: var(--dim);
+}
+body.desk .prompt .btn.opt { padding-left: 26px; }
+body.desk .sheet > div { counter-reset: choice; }
+body.desk .sheet .btn.opt { counter-increment: choice; position: relative; padding-left: 26px; }
+body.desk .sheet .btn.opt::before { content: counter(choice); position: absolute; top: 5px; left: 7px; font-size: .7rem; font-weight: 800; color: var(--dim); }
+@media (max-width: 960px) {
+  body.desk main { grid-template-columns: 1fr; }
+  body.desk .col-side { position: static; max-height: none; }
+}

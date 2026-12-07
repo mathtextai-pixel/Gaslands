@@ -25,6 +25,7 @@ function newGame() {
     settings: {
       tvInches: 40,
       gateMm: 170,      // gate width; should match your Long Straight template
+      gates: 4,         // tabletop races: how many gates, the last one being the finish
       dice: 'app',      // app | real
       track: 'oval',
       seed: 1,
@@ -47,7 +48,14 @@ function newGame() {
 
 // --- Lookups ---------------------------------------------------------------
 
-const track = (s) => rules.tracks[s.settings.track] || rules.tracks.oval;
+// Tabletop races have no drawn track: the number of gates comes from the settings,
+// and the last gate is the finish.
+function track(s) {
+  const t = rules.tracks[s.settings.track] || rules.tracks.oval;
+  if (!t.tabletop || t.scenario !== 'race') return t;
+  const n = s.settings.gates || 4;
+  return { ...t, gates: Array.from({ length: n }, (_, i) => ({ finish: i === n - 1 })) };
+}
 const isRace = (s) => track(s).scenario === 'race';
 const car = (s, id) => s.cars.find((c) => c.id === id) || fail('That vehicle is not in the game.');
 const player = (s, id) => s.players.find((p) => p.id === id) || fail('That player is not in the game.');
@@ -181,6 +189,7 @@ const setup = {
   settings(s, a) {
     const p = a.patch || {};
     if (p.tvInches != null) s.settings.tvInches = clamp(Number(p.tvInches) || 40, 10, 120);
+    if (p.gates != null) s.settings.gates = clamp(Math.round(Number(p.gates)) || 4, 2, 8);
     if (p.gateMm != null) s.settings.gateMm = clamp(Math.round(Number(p.gateMm)) || 170, 80, 300);
     if (p.dice === 'app' || p.dice === 'real') s.settings.dice = p.dice;
     if (p.track && rules.tracks[p.track]) s.settings.track = p.track;
@@ -205,8 +214,10 @@ const setup = {
     s.log = [];
     say(s, `${s.players[s.pole].name} won the roll-off and has pole position.`);
     const where = isRace(s)
-      ? 'Line the cars up behind the start line, pole position first, front row first.'
-      : 'Place the cars at the start markers around the edge, pole position first.';
+      ? 'Line the cars up behind the start line, pole position first, front row first, with no cars touching.'
+      : track(s).tabletop
+        ? 'Each player places their vehicles touching their own table edge, one at a time, pole position first.'
+        : 'Place the cars at the start markers around the edge, pole position first.';
     s.queue.push({
       t: 'ack', actor: null, purpose: 'note',
       title: 'Set up the table',

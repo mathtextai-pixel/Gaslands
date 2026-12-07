@@ -7,6 +7,19 @@ A TV laid flat as a game table, with phones as controllers. Two games so far:
 
 Open `/games` for the menu. The rest of this file is about Gaslands.
 
+## Laptop companion (normal tabletop play)
+
+For a game on an ordinary table with your own terrain and printed gates, open
+`http://localhost:3000/laptop` on the laptop. It has:
+
+- **Garage:** add players, build each car (type, weapons, upgrades, build slots, cost), or tap **Starter team**.
+- **Scenario:** a tabletop race with 3–6 gates, or a tabletop arena, with instructions for laying out the table.
+- **Every turn, step by step:** gear phase tracker, whose go it is, the templates your gear allows, skid dice and Shifts, moving, gates, collisions, shooting, wipeouts and wrecks, with every car's gear, hazards, hull and ammo always in view.
+- **Dice:** the app rolls, or switch to **We roll real dice** and click in what you rolled.
+- **Keys:** `1`–`9` pick a numbered choice, `Enter` or `Space` press the highlighted button, `Esc` closes a panel.
+
+Phones can join the same game at the address the server prints, if anyone wants their own screen.
+
 - The **TV** shows the track — gates, start grid, obstacles — at real-world size, with a slim
   status strip along each long edge (one facing each side of the table).
 - A **phone or tablet** walks you through every step of every turn: which gear phase it is,
