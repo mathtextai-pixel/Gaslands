@@ -15,7 +15,7 @@
   let deskTrackSet = false;
   let online = false;
   // Choices in progress on this device that the server does not know about yet.
-  const ui = { device: localStorage.getItem('gl_device') || 'shared', key: '', sheet: null };
+  const ui = { device: (!GL.local && localStorage.getItem('gl_device')) || 'shared', key: '', sheet: null };
   const fresh = () => ({ count: null, weapon: null, target: null, cover: false, push: null, picks: [], entry: [] });
   Object.assign(ui, fresh());
 
@@ -85,9 +85,10 @@
       tracker = `<div class="gp"><small>Round ${s.round} · gear phase</small><div class="pips">${pips}</div>
         <small>Pole: <b>${esc(s.players[s.pole].name)}</b></small></div>`;
     }
-    $('top').innerHTML = `<span class="dot ${online ? '' : 'off'}" title="${online ? 'Connected' : 'Reconnecting'}"></span>
+    // The single-laptop site has no other devices and no connection to watch.
+    $('top').innerHTML = `${GL.local ? '' : `<span class="dot ${online ? '' : 'off'}" title="${online ? 'Connected' : 'Reconnecting'}"></span>`}
       ${DESK ? '<b class="brand">Gaslands Companion</b>' : ''}${tracker}
-      <select id="device" aria-label="Who is using this device">${opts.join('')}</select>
+      ${GL.local ? '' : `<select id="device" aria-label="Who is using this device">${opts.join('')}</select>`}
       <button class="btn slim ghost" data-do="undo" ${data && data.canUndo ? '' : 'disabled'}>Undo</button>`;
   }
 

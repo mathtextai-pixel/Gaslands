@@ -6,15 +6,57 @@ const GL = (() => {
   // Pages for other games set <html data-game="...">; Gaslands uses the plain paths.
   const game = document.documentElement.dataset.game;
   const base = game ? `/g/${game}` : '';
+  // On the GitHub Pages site there is no server: the rules engine is bundled into
+  // the page (window.GaslandsEngine) and the game is kept in this browser.
+  const local = window.GaslandsEngine ? makeLocal(window.GaslandsEngine) : null;
+
+  function makeLocal(E) {
+    const KEY = 'gaslands-companion';
+    const MAX_UNDO = 60;
+    let state = null;
+    try { state = JSON.parse(localStorage.getItem(KEY)); } catch { /* start fresh */ }
+    if (!state || !state.settings) state = E.game.newGame();
+    const history = [];
+    const subs = [];
+    const snapshot = () => ({ state, view: E.game.view(state), canUndo: history.length > 0 });
+    const publish = () => {
+      latest = snapshot();
+      for (const fn of subs) fn(latest);
+    };
+    return {
+      rules: E.rules,
+      subscribe(fn, onStatus) {
+        subs.push(fn);
+        if (onStatus) onStatus(true);
+        Promise.resolve().then(() => { latest = snapshot(); fn(latest); });
+      },
+      async apply(action) {
+        if (action.type === 'undo') {
+          if (!history.length) throw new Error('Nothing to undo.');
+          state = history.pop();
+        } else {
+          const next = E.game.apply(state, action);
+          history.push(state);
+          if (history.length > MAX_UNDO) history.shift();
+          state = next;
+        }
+        state.v = (state.v || 0) + 1;
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage full or blocked */ }
+        Promise.resolve().then(publish); // never re-enter a render that is still running
+        return { ok: true };
+      },
+    };
+  }
 
   async function loadRules() {
-    if (!rules) rules = await (await fetch('/api/rules')).json();
+    if (!rules) rules = local ? local.rules : await (await fetch('/api/rules')).json();
     return rules;
   }
 
   // Live game state. Calls onUpdate({state, view, canUndo}) on every change and
   // onStatus(true|false) as the connection comes and goes.
   function connect(onUpdate, onStatus) {
+    if (local) return local.subscribe(onUpdate, onStatus);
     const es = new EventSource(`${base}/events`);
     es.onmessage = (e) => {
       latest = JSON.parse(e.data);
@@ -26,6 +68,7 @@ const GL = (() => {
   }
 
   async function send(action) {
+    if (local) return local.apply(action);
     const res = await fetch(`${base}/action`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -74,5 +117,5 @@ const GL = (() => {
     return `<span class="die die-${name} ${flags}" title="${esc(label || face)}">${inner}</span>`;
   }
 
-  return { loadRules, connect, send, esc, die, icon, get latest() { return latest; } };
+  return { loadRules, connect, send, esc, die, icon, local: !!local, get latest() { return latest; } };
 })();

@@ -7,6 +7,18 @@ A TV laid flat as a game table, with phones as controllers. Two games so far:
 
 Open `/games` for the menu. The rest of this file is about Gaslands.
 
+## Play in the browser (no install)
+
+The laptop companion is published with GitHub Pages:
+**https://mathtextai-pixel.github.io/Gaslands/**
+
+Open it on the laptop and play. The game is saved in that browser, so you can close the
+tab and carry on later; it does not sync between devices. Undo history is kept until you
+reload the page.
+
+The site lives in `docs/` and is generated: after changing `public/` or the engine files,
+run `npm run build:site` and commit `docs/` too (`npm test` fails if you forget).
+
 ## Laptop companion (normal tabletop play)
 
 For a game on an ordinary table with your own terrain and printed gates, open
