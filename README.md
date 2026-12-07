@@ -1,6 +1,11 @@
-# Gaslands Table
+# Game Table
 
-A companion for playing **Gaslands: Refuelled** with real toy cars on a TV laid flat.
+A TV laid flat as a game table, with phones as controllers. Two games so far:
+
+- **Gaslands** — a step-by-step companion for *Gaslands: Refuelled* with real toy cars on the screen.
+- **Dust Run** — an original card-and-racers game for 2–4 players (draw, move, bump rivals to the pit, get all three home).
+
+Open `/games` for the menu. The rest of this file is about Gaslands.
 
 - The **TV** shows the track — gates, start grid, obstacles — at real-world size, with a slim
   status strip along each long edge (one facing each side of the table).
@@ -27,7 +32,7 @@ npm start
 
 Then:
 
-1. On the laptop, open `http://localhost:3000/tv` and drag it onto the TV. Click once for full screen.
+1. On the laptop, open `http://localhost:3000/games`, pick a game, open its **TV page** and drag it onto the TV. Click once for full screen.
 2. Scan the QR code on the TV with a phone (or type the address shown).
 3. On the phone, set the **TV size** and check the 10 cm bar on the TV with a ruler. Measure
    your Long Straight template and enter it as the **gate width**.
@@ -54,7 +59,8 @@ Votes). Turn it off in setup.
 
 - `rules.js` — vehicles, weapons, the template-per-gear table, dice thresholds.
 - `tracks.js` — track layouts. Positions are fractions of the screen; sizes are millimetres.
-- `game.js` — the turn engine. `npm test` plays a few hundred random games through it.
+- `dustrun.js` — the Dust Run engine; change `RACERS` or `LOOP` at the top to shorten or lengthen a game.
+- `game.js` — the Gaslands turn engine. `npm test` plays a few hundred random games through it.
 
 ## A note on the TV
 

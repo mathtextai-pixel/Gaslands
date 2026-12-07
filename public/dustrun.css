@@ -1,0 +1,13 @@
+.card-face {
+  width: 120px; height: 168px; margin: 0 auto; border-radius: 14px; background: #f4ecd8; color: #17130f;
+  display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 3.4rem;
+  border: 6px solid var(--c); box-shadow: 0 6px 18px rgba(0,0,0,.5);
+}
+.card-face small { display: block; font-size: .9rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.card-face.word { font-size: 1.5rem; line-height: 1.1; padding: 6px; }
+.deckrow { display: flex; justify-content: center; gap: 20px; align-items: center; }
+.pits { display: grid; gap: 6px; }
+.pits .item { border-left: 6px solid var(--c); }
+.chipset { display: flex; gap: 6px; }
+.chipset i { width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 2px solid #f4ecd8; display: inline-block; text-align: center; font: 700 .7rem/18px sans-serif; color: #fff; font-style: normal; }
+.chipset i.off { opacity: .25; }

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-game="dustrun">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dust Run — TV</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  canvas { width: 100%; height: 100%; display: block; }
+  #off { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #e4572e; color: #fff;
+    font: 700 28px sans-serif; padding: .4em 1em; border-radius: 2em; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="off" hidden>Reconnecting…</div>
+<script src="/common.js"></script>
+<script src="/dustrun-tv.js"></script>
+</body>
+</html>

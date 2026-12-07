@@ -3,6 +3,9 @@
 const GL = (() => {
   let rules = null;
   let latest = null;
+  // Pages for other games set <html data-game="...">; Gaslands uses the plain paths.
+  const game = document.documentElement.dataset.game;
+  const base = game ? `/g/${game}` : '';
 
   async function loadRules() {
     if (!rules) rules = await (await fetch('/api/rules')).json();
@@ -12,7 +15,7 @@ const GL = (() => {
   // Live game state. Calls onUpdate({state, view, canUndo}) on every change and
   // onStatus(true|false) as the connection comes and goes.
   function connect(onUpdate, onStatus) {
-    const es = new EventSource('/events');
+    const es = new EventSource(`${base}/events`);
     es.onmessage = (e) => {
       latest = JSON.parse(e.data);
       onStatus && onStatus(true);
@@ -23,7 +26,7 @@ const GL = (() => {
   }
 
   async function send(action) {
-    const res = await fetch('/action', {
+    const res = await fetch(`${base}/action`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(action),
